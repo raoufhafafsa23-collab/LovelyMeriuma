@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Lovely Meriuma</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Password overlay -->
+  <div id="pw-overlay" class="overlay">
+    <div class="pw-box">
+      <h2>Entrer le mot de passe</h2>
+      <input id="pw-input" type="password" placeholder="Mot de passe" autocomplete="off"/>
+      <button id="pw-submit">Entrer</button>
+      <p class="hint">Mot de passe : <strong>171224</strong></p>
+      <p id="pw-error" class="error" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <main id="app" class="hidden">
+    <header class="topbar">
+      <h1>Lovely Meriuma 💫</h1>
+      <div class="controls">
+        <button id="mute-btn" title="Allumer / Éteindre la musique">🔈</button>
+      </div>
+    </header>
+
+    <section class="intro">
+      <p class="dates">Du <strong>06</strong> au <strong>21 octobre 2025</strong></p>
+      <p class="subtitle">15 jours, 15 pensées — clique sur une case pour ouvrir ton message.</p>
+    </section>
+
+    <section id="grid" class="grid">
+      <!-- Cards are injected by script -->
+    </section>
+
+    <footer class="foot">Site privé · Pour elle 💛</footer>
+  </main>
+
+  <!-- Day modal -->
+  <div id="day-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="day-title">
+    <div class="modal-inner">
+      <button id="close-modal" class="close">✕</button>
+      <h2 id="day-title">Jour</h2>
+      <div class="day-content">
+        <div class="image-wrap">
+          <img id="day-image" src="" alt="" class="hidden"/>
+          <input id="image-input" type="file" accept="image/*" />
+        </div>
+        <div class="editor">
+          <div id="day-text" class="day-text" contenteditable="true" placeholder="Écris ton message ici..."></div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="save-day">Enregistrer</button>
+        <button id="clear-day">Effacer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Background gold particles -->
+  <div class="gold-background" aria-hidden="true"></div>
+
+  <!-- Audio (replace src if you have a different mp3) -->
+  <audio id="bg-audio" loop>
+    <!-- Default is a placeholder url. Replace with your hosted mp3 on Netlify or another host -->
+    <source src="https://cdn.jsdelivr.net/gh/anars/blank@master/assets/piano-loop.mp3" type="audio/mpeg">
+    <!-- If the source does not load, nothing breaks — music is optional -->
+  </audio>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+/* Lovely Meriuma - script.js
+ - Front-end only. Data saved in localStorage per date.
+ - Password (front-end): 171224
+*/
+
+// ---- Config ----
+const PASSWORD = "171224";
+const START = new Date(2025, 9, 6); // months are 0-indexed -> 9 = October
+const DAYS = 15; // 06 -> 21 inclusive
+// ------------------
+
+const overlay = document.getElementById('pw-overlay');
+const pwInput = document.getElementById('pw-input');
+const pwBtn = document.getElementById('pw-submit');
+const pwError = document.getElementById('pw-error');
+const app = document.getElementById('app');
+
+const grid = document.getElementById('grid');
+const modal = document.getElementById('day-modal');
+const dayTitle = document.getElementById('day-title');
+const dayText = document.getElementById('day-text');
+const dayImage = document.getElementById('day-image');
+const imageInput = document.getElementById('image-input');
+const closeModal = document.getElementById('close-modal');
+const saveBtn = document.getElementById('save-day');
+const clearBtn = document.getElementById('clear-day');
+
+const audio = document.getElementById('bg-audio');
+const muteBtn = document.getElementById('mute-btn');
+
+let currentKey = null;
+
+// init
+document.addEventListener('DOMContentLoaded', () => {
+  renderCards();
+  // password enter on Enter key
+  pwInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') pwCheck(); });
+  pwBtn.addEventListener('click', pwCheck);
+  muteBtn.addEventListener('click', toggleAudio);
+
+  // modal actions
+  closeModal.addEventListener('click', hideModal);
+  saveBtn.addEventListener('click', saveDay);
+  clearBtn.addEventListener('click', clearDay);
+  imageInput.addEventListener('change', handleImage);
+});
+
+function pwCheck(){
+  const val = pwInput.value.trim();
+  if(val === PASSWORD){
+    overlay.style.display = 'none';
+    app.classList.remove('hidden');
+    // attempt to autoplay audio (may be blocked on some devices)
+    playAudio();
+  } else {
+    pwError.textContent = 'Mot de passe incorrect.';
+    pwInput.value = '';
+    pwInput.focus();
+  }
+}
+
+function renderCards(){
+  grid.innerHTML = '';
+  for(let i=0;i<DAYS;i++){
+    const d = new Date(START.getTime());
+    d.setDate(START.getDate() + i);
+    const dd = String(d.getDate()).padStart(2,'0');
+    const mm = String(d.getMonth()+1).padStart(2,'0');
+    const key = keyForDate(d);
+    const data = loadDay(key);
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.key = key;
+    card.innerHTML = `
+      <div>
+        <div class="date">${dd}/${mm}</div>
+        <div class="label">Jour ${i+1}</div>
+      </div>
+      <div class="preview">${data && (data.text || data.image) ? (data.text ? truncate(data.text,60) : '📷 Photo') : '—'}</div>
+    `;
+    card.addEventListener('click', ()=>openDay(key, d));
+    grid.appendChild(card);
+  }
+}
+
+function keyForDate(d){
+  // YYYY-MM-DD
+  return `lm-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function loadDay(key){
+  try{
+    const raw = localStorage.getItem(key);
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+
+function openDay(key, dateObj){
+  currentKey = key;
+  const data = loadDay(key) || {};
+  dayTitle.textContent = `Le ${String(dateObj.getDate()).padStart(2,'0')}/${String(dateObj.getMonth()+1).padStart(2,'0')}`;
+  dayText.innerHTML = data.text || '';
+  if(data.image){
+    dayImage.src = data.image;
+    dayImage.classList.remove('hidden');
+  } else {
+    dayImage.src = '';
+    dayImage.classList.add('hidden');
+  }
+  imageInput.value = '';
+  modal.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  // focus editable
+  setTimeout(()=> dayText.focus(), 220);
+}
+
+function hideModal(){
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
+  currentKey = null;
+  renderCards();
+}
+
+function saveDay(){
+  if(!currentKey) return;
+  const text = dayText.innerHTML.trim();
+  const image = dayImage.src && !dayImage.classList.contains('hidden') ? dayImage.src : null;
+  const payload = { text: text, image: image, updated: Date.now() };
+  localStorage.setItem(currentKey, JSON.stringify(payload));
+  hideModal();
+}
+
+function clearDay(){
+  if(!currentKey) return;
+  localStorage.removeItem(currentKey);
+  dayText.innerHTML = '';
+  dayImage.src = ''; dayImage.classList.add('hidden');
+  hideModal();
+}
+
+function truncate(str, n){
+  const s = str.replace(/\n/g,' ');
+  return s.length>n ? s.slice(0,n-1)+'…' : s;
+}
+
+// image input -> read as data URL and show
+function handleImage(e){
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = function(ev){
+    dayImage.src = ev.target.result;
+    dayImage.classList.remove('hidden');
+  };
+  reader.readAsDataURL(f);
+}
+
+// audio controls
+function playAudio(){
+  // try to play (may be blocked until user gesture on iOS)
+  audio.play().then(()=> {
+    muteBtn.textContent = '🔊';
+  }).catch(()=> {
+    muteBtn.textContent = '🔈';
+  });
+}
+function toggleAudio(){
+  if(audio.paused){
+    audio.play().then(()=> muteBtn.textContent = '🔊').catch(()=> muteBtn.textContent = '🔈');
+  } else {
+    audio.pause(); muteBtn.textContent = '🔈';
+  }
+}
